@@ -88,6 +88,13 @@ if(WT_BUILD_PROBE)
 endif()
 
 # ----------------------------------------------------------------------------
+# stub 宽度判定离线 harness(无外部依赖, 直接编 stub 判定体)
+# ----------------------------------------------------------------------------
+add_executable(stub_harness test/stub_harness.c src/stub_r13.s src/stub_common.s)
+set_target_properties(stub_harness PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+
+# ----------------------------------------------------------------------------
 # 安装规则: cmake --install . --prefix <dir>  →  lib/libXtst.so.6 + lib/diagnostics/
 # ----------------------------------------------------------------------------
 include(GNUInstallDirs)

@@ -8,10 +8,10 @@
  *
  * 功能 1 (ANSI/VT): 导出 _ZN9QIODevice7readAllEv 拦截 .term 语法文本,
  *        应用三组替换, 吞掉 Claude Code 等工具发送的 VT 查询序列残留。
- * 功能 2 (字体栅格): 构造函数把 stub 写入二进制空闲洞穴, 4 处
+ * 功能 2 (字体栅格): 构造函数把 stub 写入二进制空闲洞穴, 8 处
  *        `mulsd 0x70(%rbx),%xmm0`(advance×scale)→ call, 宽字符强制
- *        2×cellW、制表线 U+2500-259F 强制 1×cellW, 修复缩放后 CJK 列错位
- *        (实测所有缩放级别 ratio=2.000)。
+ *        2×cellW、制表线 U+2500-259F 与 ⎿✶✢✻✳✽※✕…⋯ 强制 1×cellW, 修复缩放后
+ *        CJK 列错位与半角符号被撑成全宽(实测所有缩放级别 ratio=2.000)。
  * 功能 3: XTestFakeKeyEvent 转发回系统真库, "发送按键"无损(实测 rc=1)。
  *
  * 两个补丁相互独立: 任一自检不过即跳过自身, 不影响另一功能。
@@ -117,6 +117,13 @@ static void patch_fontgrid(void)
     const uintptr_t     base                     = image_base();
     const size_t        block_len = (size_t)(stub_common_end - stub_ebp_start);
     uintptr_t           site[WT_FG_NSITES];
+
+    /* 0) 洞穴容量守卫: 超出则拒绝注入(防越界写坏映像) */
+    if (block_len > WT_VA_CAVE_ROOM) {
+        fprintf(stderr, "[fontgrid] stub 块 %zuB > 洞穴 %luB, 放弃注入\n",
+                block_len, WT_VA_CAVE_ROOM);
+        return;
+    }
 
     /* 1) 版本守卫: 4 处 mulsd 原始字节必须在场 */
     for (int i = 0; i < WT_FG_NSITES; ++i) {

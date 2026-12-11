@@ -7,7 +7,7 @@ WindTerm 2.7.0 (Linux x86_64) **运行时补丁套件** — 纯 C + CMake, 单�
 | 功能 | 解决问题 | 原理 |
 |---|---|---|
 | **ANSI/VT 补丁** | Claude Code 等工具启动时发送的 VT 查询序列(`ESC]7501;?BEL` 等)被显示为乱码 | 导出 `_ZN9QIODevice7readAllEv` 拦截 `.term` 语法文本, 应用 3 组等长/锚点替换 |
-| **字体栅格补丁** | 缩放/改字号后 CJK/emoji 等宽字符列错位(实测错位级别 CJK 步进仅 1.712 格) | 构造函数把 stub 写入二进制空闲洞穴, 8 处 `advance × scale` 度量指令(per-char 4 + per-string 4)→ call, 宽字符(BMP CJK + emoji + CJK 扩展平面)强制 2×cellW、制表线/区域指示符 1×cellW、ZWJ/VS/肤色修饰符零宽 |
+| **字体栅格补丁** | 缩放/改字号后 CJK/emoji 等宽字符列错位(实测错位级别 CJK 步进仅 1.712 格) | 构造函数把 stub 写入二进制空闲洞穴, 8 处 `advance × scale` 度量指令(per-char 4 + per-string 4)→ call, 宽字符(BMP CJK + emoji + CJK 扩展平面)强制 2×cellW、制表线/区域指示符/⎿✶✢✻✳✽※✕…⋯ 1×cellW、ZWJ/VS/肤色修饰符零宽 |
 
 两个补丁相互独立: 任一自检不过(站点字节不匹配等)即跳过自身, 不影响另一功能。
 
@@ -94,6 +94,7 @@ src/replacements.c  三组替换的精确字节
 src/xtest.c         XTestFakeKeyEvent 转发
 src/trace.c         动态追踪探针(readAll / QFontMetrics×4 / QPainter::drawText)
 test/qt_probe.c     离线验证宿主(直链 WindTerm 自带 libQt5Core, 模拟其 PLT 调用方式)
+test/stub_harness.c stub 宽度判定离线验证(直编 stub, 19 断言; cmake --target stub_harness)
 scripts/patchctl.sh 部署管理(install / status / uninstall)
 docs/               两份逆向调研报告(注入可行性 / 字体错位机理)
 ```

@@ -12,6 +12,8 @@
 
 /* 第一段 PT_LOAD 末页填充区(776 字节全零): fontgrid stub 的落点 */
 #define WT_VA_CAVE 0xf7e2b0UL
+/* 洞穴可用字节数(至 PT_LOAD 末页填充区尾): stub 块长度上限, 超出即拒绝注入 */
+#define WT_VA_CAVE_ROOM 776UL
 
 /* 字体栅格补丁: 8 处度量缓存填充点, 指令均为 5 字节
  * `mulsd 0x70(%rbx),%xmm0`(advance × scale)。两类路径:
