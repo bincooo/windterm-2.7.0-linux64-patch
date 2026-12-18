@@ -53,6 +53,7 @@ int main(void)
     ck("U+1F600 😀 (emoji wide)", run(0x1f600, adv, scale, cellw), 18.0);
 
     /* 1 格强制清单 → 强制 1×cellW = 9 (原值14 → 必须被改写) */
+    ck("U+25B8 ▸ (目标, 半角宽度)", run(0x25b8, adv, scale, cellw), 9.0);
     ck("U+23BF ⎿ (目标)", run(0x23bf, adv, scale, cellw), 9.0);
     ck("U+2722 ✢ (目标)", run(0x2722, adv, scale, cellw), 9.0);
     ck("U+2736 ✶ (目标)", run(0x2736, adv, scale, cellw), 9.0);

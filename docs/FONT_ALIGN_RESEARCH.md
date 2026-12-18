@@ -50,7 +50,7 @@ stub 是纯叶子函数(无外部调用、除 xmm0 外全寄存器+RFLAGS 保存
       —— esi 在 horizontalAdvance 返回后已被破坏, 必须按站点区分来源寄存器!
 逻辑: xmm0 ×= [rbx+0x70](先执行原指令)
       ch ∈ 宽字符区间 → xmm0 = 2 × [rbx+0x78](cellW)
-      ch ∈ 0x2500-0x259F(制表线) → xmm0 = 1 × cellW
+      ch ∈ 0x2500-0x259F(制表线,含 ▸ U+25B8) → xmm0 = 1 × cellW
       其他 → 保持原值
 宽字符区间: 1100-115F, 2E80-A4CF, A960-A97F, AC00-D7A3, F900-FAFF,
             FE10-FE6F, FF00-FF60, FFE0-FFE6(与 wcwidth 语义一致)

@@ -2,14 +2,15 @@
 
 WindTerm 2.7.0 (Linux x86_64) **运行时补丁套件** — 纯 C + CMake, 单文件交付。
 
-**一个影子库 `libXtst.so.6` 同时携带两个补丁**:
+**一个影子库 `libXtst.so.6` 同时携带三个补丁**:
 
 | 功能 | 解决问题 | 原理 |
 |---|---|---|
+| **鼠标 SGR 修复** | 点击菜单/定位输入光标不起作用，拖动可能被误判为释放 | PTY `write/writev` 与 SSH 加密前的 `ssh_channel_write` 均修正 SGR：释放事件 `Cb=3` 还原为对应按下按钮；motion bit (32) 报告的小写 `m` 改为 `M`；其他事件原样放行 |
 | **ANSI/VT 补丁** | Claude Code 等工具启动时发送的 VT 查询序列(`ESC]7501;?BEL` 等)被显示为乱码 | 导出 `_ZN9QIODevice7readAllEv` 拦截 `.term` 语法文本, 应用 3 组等长/锚点替换 |
-| **字体栅格补丁** | 缩放/改字号后 CJK/emoji 等宽字符列错位(实测错位级别 CJK 步进仅 1.712 格) | 构造函数把 stub 写入二进制空闲洞穴, 8 处 `advance × scale` 度量指令(per-char 4 + per-string 4)→ call, 宽字符(BMP CJK + emoji + CJK 扩展平面)强制 2×cellW、制表线/区域指示符/⎿✶✢✻✳✽※✕…⋯ 1×cellW、ZWJ/VS/肤色修饰符零宽 |
+| **字体栅格补丁** | 缩放/改字号后 CJK/emoji 等宽字符列错位(实测错位级别 CJK 步进仅 1.712 格) | 构造函数把 stub 写入二进制空闲洞穴, 8 处 `advance × scale` 度量指令(per-char 4 + per-string 4)→ call, 宽字符(BMP CJK + emoji + CJK 扩展平面)强制 2×cellW、制表线(含 ▸ U+25B8)/区域指示符/⎿✶✢✻✳✽※✕…⋯ 1×cellW、ZWJ/VS/肤色修饰符零宽 |
 
-两个补丁相互独立: 任一自检不过(站点字节不匹配等)即跳过自身, 不影响另一功能。
+三个补丁功能相互独立: 任一自检不过(站点字节不匹配等)即跳过自身, 不影响其他功能。
 
 **零文件修改**: WindTerm 的磁盘二进制、`.term`、配置全部保持原样
 (SHA-256 校验不变); 部署只需向安装目录 `lib/` 放入一个文件, 卸载即删除。
@@ -46,7 +47,20 @@ build/diagnostics/libXtst.so.6  动态追踪探针(诊断用, WT_BUILD_TRACE=ON 
 > `trace-libXtst.so.6` 诊断探针、`qt_probe` 验证宿主), 供直接取用;
 > 本地重新构建后产物在 `build/` 下。
 
-### 可选: 离线验证宿主 qt_probe
+### 鼠标报告探针（WindTerm / Agent CLI 诊断）
+
+```bash
+cmake --build build --target mouse_probe -j
+./build/bin/mouse_probe 1000 1   # 基础点击 + SGR 1006
+./build/bin/mouse_probe 1002 1   # 按住时拖动 + SGR 1006
+./build/bin/mouse_probe 1003 1   # 全鼠标移动 + SGR 1006
+```
+
+在提示后点击、拖动、滚轮，探针会以十六进制显示 stdin 收到的原始字节；按 `q` 退出。退出时会关闭探针启用的鼠标/焦点模式并恢复终端设置。若要检查 Claude Code，先在该 CLI 全屏模式下验证其鼠标功能；探针用于单独判断 WindTerm 到 PTY 的协议回程，不是鼠标功能补丁。
+
+> 当前 `libXtst.so.6` 补丁不修改鼠标协议。只有探针证明 WindTerm 在特定模式/链路下丢失或错编码事件后，才应针对该缺陷实现版本锁定的修复。
+
+## 可选: 离线验证宿主 qt_probe
 
 不启动 GUI, 直链 WindTerm 自带 libQt5Core 模拟其 PLT 调用方式, 字节级校验替换效果:
 

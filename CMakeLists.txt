@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.15)
 
 project(windterm-patch-kit
         VERSION   1.2.0
-        DESCRIPTION "WindTerm 2.7.0 Linux 运行时补丁套件(ANSI/VT + 字体栅格合一, 零文件修改)"
+        DESCRIPTION "WindTerm 2.7.0 Linux 运行时补丁套件(ANSI/VT + 字体栅格 + SGR 鼠标修复)"
         LANGUAGES C ASM)
 
 # ----------------------------------------------------------------------------
@@ -54,6 +54,7 @@ endfunction()
 # ----------------------------------------------------------------------------
 add_library(patch SHARED
     src/shadow.c
+    src/mouse_fix.c
     src/stub_ebp.s
     src/stub_r13.s
     src/stub_r12.s
@@ -86,6 +87,13 @@ if(WT_BUILD_PROBE)
         RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
         BUILD_RPATH "${WT_QTCORE_DIR}")
 endif()
+
+# ----------------------------------------------------------------------------
+# 鼠标协议探针: 在真实 WindTerm TTY 中验证 DECSET -> GUI 事件 -> PTY 字节
+# ----------------------------------------------------------------------------
+add_executable(mouse_probe test/mouse_probe.c)
+set_target_properties(mouse_probe PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 # ----------------------------------------------------------------------------
 # stub 宽度判定离线 harness(无外部依赖, 直接编 stub 判定体)
