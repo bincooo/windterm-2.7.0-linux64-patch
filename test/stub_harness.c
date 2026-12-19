@@ -61,6 +61,7 @@ int main(void)
     ck("U+2733 ✳ (目标)", run(0x2733, adv, scale, cellw), 9.0);
     ck("U+273D ✽ (目标)", run(0x273d, adv, scale, cellw), 9.0);
     ck("U+203B ※ (目标)", run(0x203b, adv, scale, cellw), 9.0);
+    ck("U+2714 ✔ (目标, 半角宽度)", run(0x2714, adv, scale, cellw), 9.0);
     ck("U+2715 ✕ (目标)", run(0x2715, adv, scale, cellw), 9.0);
     ck("U+2026 ⋯ (目标)", run(0x2026, adv, scale, cellw), 9.0);
     ck("U+22EF ⋯ (目标)", run(0x22ef, adv, scale, cellw), 9.0);
@@ -70,6 +71,7 @@ int main(void)
     ck("U+2728 ✨ (EAW=W, 走原值)",   run(0x2728, adv, scale, cellw), 14.0);
     ck("U+2734 ✴ (2733 相邻, 不误伤)", run(0x2734, adv, scale, cellw), 14.0);
     ck("U+273C (273D 相邻, 不误伤)",  run(0x273c, adv, scale, cellw), 14.0);
+    ck("U+2713 ✓ (2714 相邻, 不误伤)", run(0x2713, adv, scale, cellw), 14.0);
     ck("U+2716 ✖ (2715 相邻, 不误伤)", run(0x2716, adv, scale, cellw), 14.0);
     ck("U+2027 ‧ (2026 相邻, 不误伤)", run(0x2027, adv, scale, cellw), 14.0);
     ck("U+22EE ⋮ (22EF 相邻, 不误伤)", run(0x22ee, adv, scale, cellw), 14.0);
