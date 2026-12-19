@@ -61,6 +61,7 @@ int main(void)
     ck("U+2733 ✳ (目标)", run(0x2733, adv, scale, cellw), 9.0);
     ck("U+273D ✽ (目标)", run(0x273d, adv, scale, cellw), 9.0);
     ck("U+203B ※ (目标)", run(0x203b, adv, scale, cellw), 9.0);
+    ck("U+2298 ⊘ (目标, 半角宽度)", run(0x2298, adv, scale, cellw), 9.0);
     ck("U+2714 ✔ (目标, 半角宽度)", run(0x2714, adv, scale, cellw), 9.0);
     ck("U+2715 ✕ (目标)", run(0x2715, adv, scale, cellw), 9.0);
     ck("U+2026 ⋯ (目标)", run(0x2026, adv, scale, cellw), 9.0);
@@ -75,6 +76,7 @@ int main(void)
     ck("U+2716 ✖ (2715 相邻, 不误伤)", run(0x2716, adv, scale, cellw), 14.0);
     ck("U+2027 ‧ (2026 相邻, 不误伤)", run(0x2027, adv, scale, cellw), 14.0);
     ck("U+22EE ⋮ (22EF 相邻, 不误伤)", run(0x22ee, adv, scale, cellw), 14.0);
+    ck("U+2299 ⊙ (2298 相邻, 不误伤)", run(0x2299, adv, scale, cellw), 14.0);
     ck("U+00B7 · (spinner, fast path)", run(0xb7,  adv, scale, cellw), 14.0);
 
     /* 零宽 */

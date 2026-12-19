@@ -8,7 +8,7 @@ WindTerm 2.7.0 (Linux x86_64) **运行时补丁套件** — 纯 C + CMake, 单�
 |---|---|---|
 | **鼠标 SGR 修复** | 点击菜单/定位输入光标不起作用，拖动可能被误判为释放 | PTY `write/writev` 与 SSH 加密前的 `ssh_channel_write` 均修正 SGR：释放事件 `Cb=3` 还原为对应按下按钮；motion bit (32) 报告的小写 `m` 改为 `M`；其他事件原样放行 |
 | **ANSI/VT 补丁** | Claude Code 等工具启动时发送的 VT 查询序列(`ESC]7501;?BEL` 等)被显示为乱码 | 导出 `_ZN9QIODevice7readAllEv` 拦截 `.term` 语法文本, 应用 3 组等长/锚点替换 |
-| **字体栅格补丁** | 缩放/改字号后 CJK/emoji 等宽字符列错位(实测错位级别 CJK 步进仅 1.712 格) | 构造函数把 stub 写入二进制空闲洞穴, 8 处 `advance × scale` 度量指令(per-char 4 + per-string 4)→ call, 宽字符(BMP CJK + emoji + CJK 扩展平面)强制 2×cellW、制表线(含 ▸ U+25B8)/区域指示符/⎿✔✶✢✻✳✽※✕…⋯ 1×cellW、ZWJ/VS/肤色修饰符零宽 |
+| **字体栅格补丁** | 缩放/改字号后 CJK/emoji 等宽字符列错位(实测错位级别 CJK 步进仅 1.712 格) | 构造函数把 stub 写入二进制空闲洞穴, 8 处 `advance × scale` 度量指令(per-char 4 + per-string 4)→ call, 宽字符(BMP CJK + emoji + CJK 扩展平面)强制 2×cellW、制表线(含 ▸ U+25B8)/区域指示符/⎿⊘✔✶✢✻✳✽※✕…⋯ 1×cellW、ZWJ/VS/肤色修饰符零宽 |
 
 三个补丁功能相互独立: 任一自检不过(站点字节不匹配等)即跳过自身, 不影响其他功能。
 
@@ -119,7 +119,7 @@ docs/               两份逆向调研报告(注入可行性 / 字体错位机�
   `_ZN9QIODevice7readAllEv` / `XTestFakeKeyEvent` 两个符号, 内部符号不外泄。
 - **stub 即链接代码**: 汇编 stub 是位置无关叶子代码, 直接链入 `.so`
   (对象内符号 hidden), 构造函数运行时整块 `memcpy` 进 WindTerm 第一段
-  PT_LOAD 末页填充区(0xf7e2b0, 776 字节空闲, 当前 stub 块 750B), 无需 objcopy。
+  PT_LOAD 末页填充区(0xf7e2b0, 776 字节空闲, 当前 stub 块 761B), 无需 objcopy。
   布局 = [prologue × 5][共享判定体]: prologue 只差 ch 来源(ebp/r13d 寄存器
   或 r12/r15/r14 内存指针), 判定体一份(段内 jmp 相对偏移拷贝后不变)。
 - **幂等与防呆**: 锚点/站点字节校验、洞穴占用探测(已写入则跳过)、

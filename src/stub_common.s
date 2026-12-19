@@ -4,8 +4,8 @@
  *   wide  → 2×cellW: CJK/假名/谚文/部首/全角/emoji 等宽字符
  *   1 格  → cellW:   制表线 U+2500-259F、区域指示符 U+1F1E6-1F1FF(旗)、
  *                   ▸ U+25B8 ⎿ U+23BF ✔ U+2714 ✢ U+2722 ✶ U+2736 ✻ U+273B ✳ U+2733 ✽ U+273D
- *                   ※ U+203B ✕ U+2715 … U+2026 ⋯ U+22EF(Claude Code
- *                   spinner/树字符、参考符、对勾、乘号与省略号, 半角宽度对齐)
+ *                   ※ U+203B ⊘ U+2298 ✕ U+2715 … U+2026 ⋯ U+22EF(Claude Code
+ *                   spinner/树字符、参考符、圈除号、对勾、乘号与省略号, 半角宽度对齐)
  *   0     → 0:       ZWJ U+200D、变体选择符 VS15/16 U+FE0E-F、肤色修饰符
  *                    U+1F3FB-1F3FF(与 WindTerm 对组合符的零宽路径一致)
  *   其他  → 原值×scale 不变; cellW 未初始化(0)时一律退回原值。
@@ -35,6 +35,8 @@ stub_common_start:
     cmp $0x273d,%eax                /* ✽ U+273D → 1 格               */
     je onecell
     cmp $0x203b,%eax                /* ※ U+203B → 1 格               */
+    je onecell
+    cmp $0x2298,%eax                /* ⊘ U+2298 → 1 格(半角对齐)      */
     je onecell
     cmp $0x2714,%eax                /* ✔ U+2714 → 1 格(半角对齐)      */
     je onecell
