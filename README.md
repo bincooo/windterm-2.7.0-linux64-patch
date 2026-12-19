@@ -119,9 +119,10 @@ docs/               两份逆向调研报告(注入可行性 / 字体错位机�
   `_ZN9QIODevice7readAllEv` / `XTestFakeKeyEvent` 两个符号, 内部符号不外泄。
 - **stub 即链接代码**: 汇编 stub 是位置无关叶子代码, 直接链入 `.so`
   (对象内符号 hidden), 构造函数运行时整块 `memcpy` 进 WindTerm 第一段
-  PT_LOAD 末页填充区(0xf7e2b0, 776 字节空闲, 当前 stub 块 761B), 无需 objcopy。
-  布局 = [prologue × 5][共享判定体]: prologue 只差 ch 来源(ebp/r13d 寄存器
-  或 r12/r15/r14 内存指针), 判定体一份(段内 jmp 相对偏移拷贝后不变)。
+  PT_LOAD 末页填充区(0xf7e2b0, 776 字节空闲, 当前 stub 块 680B), 无需 objcopy。
+  布局 = [prologue × 5][.Ltab1 散点表][共享判定体]: prologue 只差 ch 来源(ebp/r13d 寄存器
+  或 r12/r15/r14 内存指针), 判定体一份(段内 jmp/lea 相对偏移拷贝后不变);
+  1 格散点 ≤U+273D 走 uint16 表(2B/点), 表外/超界点回落 cmp 链。
 - **幂等与防呆**: 锚点/站点字节校验、洞穴占用探测(已写入则跳过)、
   进程名过滤(注入到其他进程零副作用)、cellW 未初始化时退回原行为、
   替换串按显式长度操作(QByteArray 无需 NUL 终止)。

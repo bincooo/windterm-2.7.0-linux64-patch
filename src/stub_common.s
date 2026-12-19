@@ -10,8 +10,17 @@
  *                    U+1F3FB-1F3FF(与 WindTerm 对组合符的零宽路径一致)
  *   其他  → 原值×scale 不变; cellW 未初始化(0)时一律退回原值。
  * 非 BMP 判定前提: 缓存按完整码点键控(实测 emoji 补丁后对齐证实)。
+ *
+ * 块布局 = [prologue × 5][.Ltab1 散点表][判定体]: 表随块整体 memcpy,
+ * lea (%rip) 段内相对寻址拷贝后不变。表只收 ≤U+273D 的 BMP 散点
+ * (上界比较同时排除非 BMP —— 其码点必 > 0x273D), 新增此类散点 +2B/点;
+ * 表外/超界点回落原 cmp 链(+7B/点)。
  */
     .text
+/* 1 格散点 uint16 表(判定体以 ax 比较; 顺序仅求紧凑, 线性扫描) */
+.Ltab1:
+    .word 0x2026,0x203b,0x2298,0x22ef,0x23bf,0x25b8
+    .word 0x2714,0x2715,0x2722,0x2733,0x2736,0x273b,0x273d
     .globl stub_common_start
     .hidden stub_common_start
 stub_common_start:
@@ -20,32 +29,17 @@ stub_common_start:
 
     cmp $0x200d,%eax                /* ZWJ → 零宽                     */
     je zw
-    cmp $0x25b8,%eax                /* ▸ U+25B8 → 1 格(半角字符宽度)  */
+    cmp $0x273d,%eax                /* 散点表上界: ≤273D 才查表(天然排除非 BMP) */
+    ja .Lskip
+    lea .Ltab1(%rip),%rsi           /* uint16 表 13 点, 每点 2B        */
+    mov $13,%ecx
+.Lscan:
+    cmpw (%rsi),%ax
     je onecell
-    cmp $0x23bf,%eax                /* ⎿ U+23BF → 1 格(半角对齐)      */
-    je onecell
-    cmp $0x2722,%eax                /* ✢ U+2722 → 1 格               */
-    je onecell
-    cmp $0x2736,%eax                /* ✶ U+2736 → 1 格               */
-    je onecell
-    cmp $0x273b,%eax                /* ✻ U+273B → 1 格               */
-    je onecell
-    cmp $0x2733,%eax                /* ✳ U+2733 → 1 格               */
-    je onecell
-    cmp $0x273d,%eax                /* ✽ U+273D → 1 格               */
-    je onecell
-    cmp $0x203b,%eax                /* ※ U+203B → 1 格               */
-    je onecell
-    cmp $0x2298,%eax                /* ⊘ U+2298 → 1 格(半角对齐)      */
-    je onecell
-    cmp $0x2714,%eax                /* ✔ U+2714 → 1 格(半角对齐)      */
-    je onecell
-    cmp $0x2715,%eax                /* ✕ U+2715 → 1 格               */
-    je onecell
-    cmp $0x2026,%eax                /* … U+2026 → 1 格               */
-    je onecell
-    cmp $0x22ef,%eax                /* ⋯ U+22EF → 1 格               */
-    je onecell
+    add $2,%rsi
+    dec %ecx
+    jnz .Lscan
+.Lskip:
     cmp $0x2500,%eax                /* 制表线 2500-259F → 1 格        */
     jb .L1
     cmp $0x259f,%eax
